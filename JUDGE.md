@@ -9,7 +9,8 @@
    receipt amount (verification fails), issuing + revoking a payslip
    (section 8), switching role to Auditor (sealing is refused), and pasting
    a messy CSV payroll (section 5).
-3. On your phone: passkey vault (section 1) unlocks with fingerprint/face.
+3. Prefer video? [pitch.mp4](pitch.mp4) (53s, captioned) drives the real app.
+4. On your phone: passkey vault (section 1) unlocks with fingerprint/face.
 
 **Honest scope**: identity, memos, receipts, nullifiers, reporting and files
 are real today. Shielded on-chain settlement needs Anoma/Heliax backend

@@ -23,7 +23,9 @@ QuietPay = private payroll on @BNBCHAIN with @anoma Pay:
 Built for the BNB Chain Privacy Hackathon (AnomaPay track).
 Try it: https://verzeni408-del.github.io/quietpay/
 
-## Naskah video pitch (±90 detik, rekam layar + voiceover)
+## Video pitch: SUDAH JADI — pitch.mp4 (53 detik, 2,8MB, caption terbakar, direkam dari app asli via tools/record-pitch.mjs). Upload/link file ini saat submit; naskah lama di bawah hanya cadangan.
+
+## Naskah video pitch cadangan (±90 detik)
 1. (0:00) "On a public chain, anyone can see your salary. Forever."
    Tunjukkan kartu "What the world sees" tampilan publik.
 2. (0:15) Klik toggle shielded. "With AnomaPay, the public learns only that a

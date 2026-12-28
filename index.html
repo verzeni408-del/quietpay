@@ -7,7 +7,11 @@
 <meta property="og:description" content="Your salary is nobody's business. Shielded payroll with AnomaPay: PayAddress identity, encrypted memos, selective-disclosure receipts.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://verzeni408-del.github.io/quietpay/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤫</text></svg>">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0f1a">
+<meta property="og:image" content="https://verzeni408-del.github.io/quietpay/screenshots/desktop.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#0b0f1a;--card:#141b2e;--line:#26304d;--txt:#e8ecf6;--mut:#93a0bd;--acc:#f0b90b;--grn:#2ecc71}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt)}
@@ -53,6 +57,8 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
  .card h2{font-size:1.38rem}
  footer{max-width:1000px;margin:0 auto}
 }
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:640px){h1{font-size:2.1rem}header{padding-top:30px}.card{padding:17px}.keyrow{grid-template-columns:1fr}.keyrow span{grid-column:1}.row>*{flex:1 1 100%}.row button{flex:1 1 auto}}
 </style></head><body>
 <header>
@@ -72,6 +78,7 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
   <div class="hero-cta">
     <button id="btn-judge-demo">▶ 60-second judge demo</button>
     <button class="ghost" id="btn-hero-create">Create my identity</button>
+    <a href="pitch.mp4" style="text-decoration:none"><button class="ghost" type="button">🎬 Watch pitch (53s)</button></a>
   </div>
   <p class="hint" id="demo-out" style="max-width:640px;margin:14px auto 0;text-align:left"></p>
 </header>
@@ -251,6 +258,7 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
   point is isolated in one module, ready to wire when credentials are issued.<br>
   QuietPay · BNB Chain Privacy Hackathon · AnomaPay track
 </footer>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="bundle.js"></script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>

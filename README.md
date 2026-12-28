@@ -5,7 +5,9 @@
 Your salary is nobody's business. QuietPay gives freelancers and gig workers a
 private payment identity on BNB Chain, built on the official
 [`@anomaorg/anoma-app-sdk`](https://www.npmjs.com/package/@anomaorg/anoma-app-sdk) —
-everything runs locally in the browser, no server, no signup.
+everything runs locally in the browser, no server, no signup. Installable PWA — works offline after first load.
+
+🎬 **Pitch video (53s):** [pitch.mp4](pitch.mp4) · ▶ **Live demo:** https://verzeni408-del.github.io/quietpay/
 
 ## What works today (real SDK, live in the demo)
 
