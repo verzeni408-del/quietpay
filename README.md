@@ -66,6 +66,17 @@ Docs: [JUDGE.md](JUDGE.md) · [ARCHITECTURE.md](ARCHITECTURE.md) ·
 [BUSINESS.md](BUSINESS.md) · [TESTING.md](TESTING.md) ·
 screenshots in [screenshots/](screenshots/) (desktop + mobile).
 
+20. **Bahasa Indonesia / English toggle** — the main journey in the language
+    Indonesian gig workers actually use, persisted across visits.
+21. **WhatsApp / Telegram share** — payment links shared where gig work
+    actually happens, one tap from the link generator.
+22. **Denomination privacy split plan** — odd amounts fingerprint a salary;
+    the planner splits payroll totals into standard denominations that blend
+    into everyone else's payments.
+23. **Encrypted salary history + tax export** — only disclosed receipt
+    fields are stored (AES-GCM at rest); one click exports a clean tax CSV.
+    Hidden fields never enter the history.
+
 ## Honest scope
 
 Identity, PayAddress, memo encryption and payroll files are real and run

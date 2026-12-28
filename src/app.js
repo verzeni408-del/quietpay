@@ -163,6 +163,9 @@ $("#btn-link").onclick = async () => {
   const qr = $("#link-qr");
   qr.src = await QRCode.toDataURL(u.toString(), { width: 220, margin: 1 });
   qr.hidden = false;
+  const shareText = encodeURIComponent(`Please pay ${amount}${label ? " for " + label : ""} privately via QuietPay: ${u.toString()}`);
+  $("#share-wa").href = "https://wa.me/?text=" + shareText;
+  $("#share-tg").href = "https://t.me/share/url?url=" + encodeURIComponent(u.toString()) + "&text=" + shareText;
   toast("Payment link created — share it anywhere");
 };
 $("#btn-copy-link").onclick = () => {
@@ -510,6 +513,110 @@ $("#btn-judge-demo").onclick = async () => {
   step((first.ok ? "✓ 6. " : "• 6. ") + first.msg.split("\n")[0]);
   const second = sealPeriod("2027-01");
   step("✓ 7. " + (second.ok ? "second seal unexpectedly allowed" : second.msg));
+  await $("#btn-history-add").onclick();
+  step("✓ 8. Receipt saved to encrypted salary history — tax CSV ready (section 9)");
   step("→ Scroll down: every step above is live and inspectable. Passkey vault, CSV import, payment links and payslip credentials included.");
   toast("Judge demo complete — all steps real, all local");
+};
+
+
+/* ---------- Round 8: Bahasa Indonesia, share, split plan, history ----------
+   Built for Indonesian gig workers first: full ID/EN toggle for the main
+   journey, WhatsApp/Telegram share (where gig work actually happens), a
+   denomination split planner that reduces amount fingerprinting, and an
+   encrypted salary history that only ever stores disclosed receipt fields. */
+const I18N = {
+  en: {
+    badge: "BNB Chain Privacy Hackathon · AnomaPay track",
+    sub: `Private payroll for freelancers & gig workers. Your salary is nobody's business — not your neighbours', not a block explorer's. Built on the real <b>@anomaorg/anoma-app-sdk</b>: keyring, PayAddress and encrypted memos run 100% in your browser.`,
+    demo: "▶ 60-second judge demo", create: "Create my identity",
+    h1: "1 · Your private identity", h2: "2 · What the world sees", h3: "3 · Encrypted payment memo",
+    h4: "4 · Verify before you pay", h5: "5 · Private payroll batch", h6: "6 · Payment link + QR",
+    h7: "7 · Selective-disclosure receipt", h8: "8 · Employer controls: roles, anti-double-pay, private reporting",
+    h9: "9 · Salary history & tax export",
+    "history-hint": "Workers: keep a private record of what you were paid. Only the fields you chose to reveal in a receipt are stored, AES-GCM encrypted with your keyring's storage key — and one click exports a clean CSV for your accountant or tax report. Hidden fields never enter the history.",
+  },
+  id: {
+    badge: "BNB Chain Privacy Hackathon · track AnomaPay",
+    sub: `Gaji privat buat freelancer & pekerja gig. Gajimu bukan urusan siapa pun — bukan tetangga, bukan block explorer. Dibangun di atas <b>@anomaorg/anoma-app-sdk</b> asli: keyring, PayAddress, dan memo terenkripsi jalan 100% di browser-mu.`,
+    demo: "▶ Demo juri 60 detik", create: "Buat identitasku",
+    h1: "1 · Identitas privatmu", h2: "2 · Yang dilihat dunia", h3: "3 · Memo pembayaran terenkripsi",
+    h4: "4 · Verifikasi sebelum bayar", h5: "5 · Payroll privat massal", h6: "6 · Link pembayaran + QR",
+    h7: "7 · Receipt selective-disclosure", h8: "8 · Kontrol employer: peran, anti-bayar-dobel, laporan privat",
+    h9: "9 · Riwayat gaji & ekspor pajak",
+    "history-hint": "Pekerja: simpan catatan privat gajimu. Hanya field yang kamu pilih untuk dibuka di receipt yang disimpan, terenkripsi AES-GCM dengan storage key keyring-mu — satu klik ekspor CSV rapi buat akuntan/laporan pajak. Field tersembunyi tidak pernah masuk riwayat.",
+  },
+};
+let lang = localStorage.getItem("quietpay-lang") || "en";
+function applyLang() {
+  document.documentElement.lang = lang === "id" ? "id" : "en";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const v = I18N[lang][el.dataset.i18n];
+    if (v) el.innerHTML = v;
+  });
+  $("#btn-lang").textContent = lang === "id" ? "🇬🇧 EN" : "🇮🇩 ID";
+  localStorage.setItem("quietpay-lang", lang);
+}
+$("#btn-lang").onclick = () => { lang = lang === "id" ? "en" : "id"; applyLang();
+  toast(lang === "id" ? "Bahasa Indonesia aktif" : "English active"); };
+applyLang();
+
+/* Denomination split: paying one odd amount fingerprints the salary.
+   Splitting into standard denominations makes each note look like everyone
+   else's — the same reason cash privacy works. */
+$("#btn-split").onclick = () => {
+  const total = workers.reduce((sum, w) => sum + (+w.amount || 0), 0);
+  if (!total) return toast("Add workers first");
+  const notes = [500, 200, 100, 50, 20, 10, 5, 1];
+  let rest = Math.round(total); const parts = [];
+  for (const n of notes) { const c = Math.floor(rest / n); if (c) { parts.push(`${c}× $${n}`); rest -= c * n; } }
+  $("#split-out").textContent =
+    `🪙 Split $${total.toLocaleString()} into standard denominations: ${parts.join(" + ")}.\n` +
+    "Odd amounts fingerprint a salary on-chain; standard notes blend into everyone else's payments.";
+};
+
+/* Encrypted salary history: disclosed receipt fields only, AES-GCM at rest. */
+async function historyItems() {
+  const blob = localStorage.getItem("quietpay-history");
+  if (!blob) return [];
+  const data = await decryptJson(keyring.storageKey, blob, (k, v) => v);
+  return data.items || [];
+}
+async function saveHistory(items) {
+  localStorage.setItem("quietpay-history",
+    await encryptJson(keyring.storageKey, { items }));
+}
+$("#btn-history-add").onclick = async () => {
+  if (!keyring) return toast("Create your identity first");
+  if (!lastReceipt) return toast("Create a receipt first (section 7)");
+  const disclosed = {};
+  for (const [k, d] of Object.entries(lastReceipt.disclosed || {})) disclosed[k] = d.value;
+  if (!Object.keys(disclosed).length) return toast("Receipt reveals nothing — nothing to store");
+  const items = await historyItems();
+  items.push({ ...disclosed, issued: lastReceipt.issued });
+  await saveHistory(items);
+  $("#history-out").value = `Saved. History now holds ${items.length} entr${items.length === 1 ? "y" : "ies"} (encrypted at rest, disclosed fields only).`;
+  toast("Receipt saved to encrypted salary history");
+};
+$("#btn-history-view").onclick = async () => {
+  if (!keyring) return toast("Create/unlock your identity first");
+  try {
+    const items = await historyItems();
+    $("#history-out").value = items.length
+      ? items.map((i) => `${i.date || i.issued?.slice(0, 10) || ""} · ${i.amount || ""}${i.worker ? " · " + i.worker : ""}${i.memo ? " · " + i.memo : ""}`).join("\n")
+      : "History is empty — save a receipt first.";
+  } catch { $("#history-out").value = "🔒 Cannot decrypt history with this keyring."; }
+};
+$("#btn-tax-export").onclick = async () => {
+  if (!keyring) return toast("Create/unlock your identity first");
+  const items = await historyItems();
+  if (!items.length) return toast("History is empty — save a receipt first");
+  const csv = "date,amount,counterparty,memo\n" + items.map((i) =>
+    [i.date || "", i.amount || "", i.worker || "", i.memo || ""]
+      .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  $("#history-out").value = csv;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "quietpay-tax-export.csv"; a.click();
+  toast("Tax CSV exported — only disclosed fields, nothing hidden leaked");
 };

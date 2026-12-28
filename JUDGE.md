@@ -15,3 +15,5 @@
 **Honest scope**: identity, memos, receipts, nullifiers, reporting and files
 are real today. Shielded on-chain settlement needs Anoma/Heliax backend
 credentials; the integration point is isolated and no transfer is faked.
+
+Round 8: Bahasa Indonesia toggle, WhatsApp/Telegram share, denomination split plan, encrypted salary history + tax CSV. E2E 12/12.

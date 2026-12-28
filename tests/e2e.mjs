@@ -25,6 +25,16 @@ await page.click('#btn-payslip-revoke'); await page.click('#btn-payslip-verify')
 checks.push(['payslip revoked',(await page.textContent('#payslip-verify-out')).includes('REVOKED')]);
 await page.selectOption('#role','auditor'); await page.click('#btn-seal'); await page.waitForTimeout(300);
 checks.push(['auditor cannot seal',(await page.textContent('#toast')).includes('cannot seal')]);
+await page.fill('#link-amount','420 USDT'); await page.click('#btn-link'); await page.waitForTimeout(400);
+checks.push(['whatsapp share', (await page.getAttribute('#share-wa','href')||'').includes('wa.me')]);
+await page.click('#btn-split'); await page.waitForTimeout(200);
+checks.push(['split plan', (await page.textContent('#split-out')).includes('standard denominations')]);
+await page.click('#btn-tax-export'); await page.waitForTimeout(400);
+const tax=await page.inputValue('#history-out');
+checks.push(['tax csv disclosed only', tax.includes('date,amount') && tax.includes('420') && !tax.includes('Sari')]);
+await page.click('#btn-lang'); await page.waitForTimeout(200);
+checks.push(['bahasa indonesia', (await page.textContent('[data-i18n=h9]')).includes('Riwayat gaji')]);
+await page.click('#btn-lang'); await page.waitForTimeout(200);
 await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#toast').classList.remove('show')}); await page.waitForTimeout(400);
 await page.screenshot({path:root+'/screenshots/desktop.png'});
 await page.setViewportSize({width:390,height:844}); await page.goto(`http://127.0.0.1:${port}/`);

@@ -45,6 +45,7 @@ footer{color:var(--mut);text-align:center;padding:0 20px 44px;font-size:.88rem;l
 select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;margin:5px 0;font:inherit}
 #demo-out{white-space:pre-line;line-height:1.75;font-weight:600}
 .topbar{display:none}
+#btn-lang{padding:8px 12px;border-radius:99px}
 .mobile-stats{display:none}
 .vault-panel,.control-panel{background:#0d1322;border:1px solid var(--line);border-radius:16px;padding:18px}
 .vault-panel h3{margin:0 0 12px;font-size:1rem}
@@ -95,10 +96,11 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
      "link link link link link link payroll payroll payroll payroll payroll payroll"
      "receipt receipt receipt receipt receipt receipt payroll payroll payroll payroll payroll payroll"
      "receipt receipt receipt receipt receipt receipt payroll payroll payroll payroll payroll payroll"
-     "controls controls controls controls controls controls controls controls controls controls controls controls"}
+     "controls controls controls controls controls controls controls controls controls controls controls controls"
+     "history history history history history history history history history history history history"}
  #pay-request{grid-area:request}.sec-identity{grid-area:identity}.sec-world{grid-area:world}
  .sec-memo{grid-area:memo}.sec-verify{grid-area:verify}.sec-payroll{grid-area:payroll}
- .sec-link{grid-area:link}.sec-receipt{grid-area:receipt}.sec-controls{grid-area:controls}
+ .sec-link{grid-area:link}.sec-receipt{grid-area:receipt}.sec-controls{grid-area:controls}.sec-history{grid-area:history}
  section{scroll-margin-top:82px}
  .card{height:100%;padding:27px;border-radius:19px;
    box-shadow:inset 3px 0 0 rgba(240,185,11,.78),0 18px 48px rgba(0,0,0,.18)}
@@ -128,6 +130,7 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
  .sec-receipt .reveal-row{grid-template-columns:repeat(4,1fr);gap:8px}
  .sec-receipt .reveal-row label{display:flex;align-items:center;gap:7px;min-height:42px;
    padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#0d1322}
+ .sec-history .row{display:grid;grid-template-columns:repeat(3,1fr)}
  .sec-link #link-qr{width:164px;height:164px;background:#fff;border-radius:12px;padding:6px}
  .sec-link .link-output-row{grid-template-columns:164px minmax(0,1fr);align-items:center}
  .sec-link .link-output-row:has(img[hidden])>div{grid-column:1/-1}
@@ -246,12 +249,13 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
     <a href="#identity">Identity</a><a href="#payroll">Payroll</a>
     <a href="#receipt">Receipts</a><a href="#controls">Controls</a>
   </div>
+  <button class="ghost" id="btn-lang" type="button" aria-label="Switch language">🇮🇩 ID</button>
   <a class="top-cta" href="pitch.mp4">Watch pitch</a>
 </nav>
 <header id="top">
-  <div class="badge">BNB Chain Privacy Hackathon · AnomaPay track</div>
+  <div class="badge" data-i18n="badge">BNB Chain Privacy Hackathon · AnomaPay track</div>
   <h1>Quiet<span>Pay</span></h1>
-  <p class="sub">Private payroll for freelancers &amp; gig workers. Your salary is nobody's
+  <p class="sub" data-i18n="sub">Private payroll for freelancers &amp; gig workers. Your salary is nobody's
   business — not your neighbours', not a block explorer's. Built on the real
   <b>@anomaorg/anoma-app-sdk</b>: keyring, PayAddress and encrypted memos run 100% in your browser.</p>
   <div class="mobile-stats" aria-label="QuietPay at a glance">
@@ -268,8 +272,8 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
     <span class="chip">🇮🇩 Built for <b>gig workers</b></span>
   </div>
   <div class="hero-cta">
-    <button id="btn-judge-demo">▶ 60-second judge demo</button>
-    <button class="ghost" id="btn-hero-create">Create my identity</button>
+    <button id="btn-judge-demo" data-i18n="demo">▶ 60-second judge demo</button>
+    <button class="ghost" id="btn-hero-create" data-i18n="create">Create my identity</button>
     <a href="pitch.mp4" style="text-decoration:none"><button class="ghost" type="button">🎬 Watch pitch (53s)</button></a>
   </div>
   <p class="hint" id="demo-out" style="max-width:640px;margin:14px auto 0;text-align:left"></p>
@@ -281,7 +285,7 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
     <p id="pay-request-addr"></p>
   </section>
   <section class="card wide sec-identity" id="identity">
-    <h2>1 · Your private identity</h2>
+    <h2 data-i18n="h1">1 · Your private identity</h2>
     <p class="hint">One click creates a full AnomaPay keyring (authority, discovery, encryption,
     nullifier) and encodes it into a single PayAddress — 135 bytes with a CRC32 checksum.
     No server, no signup, keys never leave this device.</p>
@@ -316,7 +320,7 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
   </section>
 
   <section class="card sec-world">
-    <h2>2 · What the world sees</h2>
+    <h2 data-i18n="h2">2 · What the world sees</h2>
     <p class="hint">The same salary payment, two views. On a public chain anyone can trace
     who paid whom and how much. Shielded with AnomaPay, the public learns only that a valid
     payment happened.</p>
@@ -332,7 +336,7 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
   </section>
 
   <section class="card sec-memo">
-    <h2>3 · Encrypted payment memo</h2>
+    <h2 data-i18n="h3">3 · Encrypted payment memo</h2>
     <p class="hint">Real cryptography, live: ECDH between your encryption key and the receiver's,
     then AES-GCM via the SDK's <code>encryptJson</code>. Paste the ciphertext anywhere public —
     only the receiver's key can open it. Try reading a memo that isn't yours.</p>
@@ -348,7 +352,7 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
   </section>
 
   <section class="card sec-verify">
-    <h2>4 · Verify before you pay</h2>
+    <h2 data-i18n="h4">4 · Verify before you pay</h2>
     <p class="hint">One wrong character and salary goes to nobody. QuietPay validates the
     PayAddress checksum with the SDK before any payment.</p>
     <div class="row"><input id="verify-in" placeholder="Paste a PayAddress">
@@ -357,7 +361,7 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
   </section>
 
   <section class="card sec-payroll" id="payroll">
-    <h2>5 · Private payroll batch</h2>
+    <h2 data-i18n="h5">5 · Private payroll batch</h2>
     <p class="hint">Employers: build a payroll where every worker is paid to their PayAddress.
     Addresses are checksum-validated as you add them, and the exported payroll file is
     AES-GCM encrypted — salaries are not readable in the file.</p>
@@ -369,6 +373,8 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
     <div id="workers"></div>
     <p>Total payroll: <b id="payroll-total">$0</b></p>
     <button class="ghost" id="btn-export">Export encrypted payroll file</button>
+    <button class="ghost" id="btn-split">🪙 Denomination privacy split plan</button>
+    <p id="split-out" style="font-weight:700;white-space:pre-line;line-height:1.7"></p>
     <p class="hint" style="margin:16px 0 4px">Already keep payroll in a spreadsheet? Paste CSV rows
     (<code>name, PayAddress, amount</code> — any column order, commas/semicolons/tabs). Every address is
     checksum-validated, duplicates are skipped, and bad rows are reported instead of silently paid.</p>
@@ -377,7 +383,7 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
     <p id="csv-out" style="font-weight:700"></p>
   </section>
   <section class="card sec-link">
-    <h2>6 · Payment link + QR</h2>
+    <h2 data-i18n="h6">6 · Payment link + QR</h2>
     <p class="hint">Ask to be paid a specific amount: generate a link (and QR) carrying your
     PayAddress, the amount and a label. Whoever opens it sees a checksum-verified payment
     request — no account, no public salary history attached.</p>
@@ -386,11 +392,13 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
     <button id="btn-link">Create payment link</button>
     <div class="row link-output-row" style="margin-top:14px"><img id="link-qr" width="150" height="150" alt="Payment link QR" hidden>
       <div><input id="link-out" readonly placeholder="Your payment link appears here">
-      <button class="ghost" id="btn-copy-link">Copy link</button></div></div>
+      <button class="ghost" id="btn-copy-link">Copy link</button>
+      <div class="row" style="margin-top:8px"><a id="share-wa" target="_blank" rel="noopener" style="text-decoration:none"><button class="ghost" type="button">💬 WhatsApp</button></a>
+      <a id="share-tg" target="_blank" rel="noopener" style="text-decoration:none"><button class="ghost" type="button">✈️ Telegram</button></a></div></div></div>
   </section>
 
   <section class="card sec-receipt" id="receipt">
-    <h2>7 · Selective-disclosure receipt</h2>
+    <h2 data-i18n="h7">7 · Selective-disclosure receipt</h2>
     <p class="hint">Private does not mean unprovable. Create a signed receipt for one payment and
     choose exactly what it reveals — show your accountant the amount and date for taxes, while
     the memo and counterparty stay hidden behind salted hash commitments. Anyone can verify the
@@ -414,7 +422,7 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
     <p id="receipt-verify-out" style="font-weight:700"></p>
   </section>
   <section class="card wide sec-controls" id="controls">
-    <h2>8 · Employer controls: roles, anti-double-pay, private reporting</h2>
+    <h2 data-i18n="h8">8 · Employer controls: roles, anti-double-pay, private reporting</h2>
     <p class="hint">Payroll needs guardrails, not just privacy. Choose a role to see what it may do,
     <b>seal</b> a payroll period so the same salary can never be paid twice (each payment gets a
     one-time nullifier), and generate an aggregate report that reveals totals only for cohorts of
@@ -448,6 +456,16 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
     <textarea id="payslip-out" rows="4" readonly placeholder="Payslip credential JSON appears here"></textarea>
     <p id="payslip-verify-out" style="font-weight:700"></p>
     </div></div>
+  </section>
+  <section class="card wide sec-history" id="history">
+    <h2 data-i18n="h9">9 · Salary history &amp; tax export</h2>
+    <p class="hint" data-i18n="history-hint">Workers: keep a private record of what you were paid. Only the fields you chose to reveal in a receipt are stored, AES-GCM encrypted with your keyring's storage key — and one click exports a clean CSV for your accountant or tax report. Hidden fields never enter the history.</p>
+    <div class="row">
+      <button id="btn-history-add">Save current receipt to history</button>
+      <button class="ghost" id="btn-history-view">View encrypted history</button>
+      <button class="ghost" id="btn-tax-export">Export tax CSV</button>
+    </div>
+    <textarea id="history-out" rows="5" readonly placeholder="Your decrypted salary history / tax CSV appears here"></textarea>
   </section>
 </main>
 <footer>
