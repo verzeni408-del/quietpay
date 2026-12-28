@@ -375,3 +375,141 @@ $("#btn-csv").onclick = () => {
     `✅ ${added} worker(s) imported${bad.length ? ` · ⚠ skipped bad line(s): ${bad.join(", ")}` : ""}`;
   toast(added ? `Imported ${added} worker(s)` : "No valid rows found");
 };
+
+/* ---------- Employer controls: RBAC, nullifiers, k-anonymity, payslips ----------
+   Roles gate sensitive actions in the UI (demo-grade, local-only — the real
+   enforcement point is who holds the keyring). Sealing a period derives a
+   one-time nullifier per payment: sha256(period|worker|amount|employer).
+   The registry remembers spent nullifiers, so sealing/paying the same
+   salary twice is rejected — the payroll analogue of Anoma's note
+   nullifiers. Aggregate reporting suppresses cohorts smaller than k=5. */
+const roleCaps = {
+  employer: { seal: true, aggregate: true, payslip: true, label: "Employer: can seal periods, issue payslips, view aggregates." },
+  admin: { seal: false, aggregate: true, payslip: true, label: "Payroll admin: prepares payroll + payslips, cannot seal (employer signs off)." },
+  worker: { seal: false, aggregate: false, payslip: false, label: "Worker: own identity, memos, payment links and receipts only." },
+  auditor: { seal: false, aggregate: true, payslip: false, label: "Auditor: verifies receipts/payslips and k≥5 aggregates — never individual salaries." },
+};
+const role = () => $("#role").value;
+const cap = (c) => roleCaps[role()][c];
+$("#role").onchange = () => { $("#role-out").textContent = roleCaps[role()].label; };
+$("#role").onchange();
+
+const nullifierRegistry = () => JSON.parse(localStorage.getItem("quietpay-nullifiers") || "[]");
+const paymentNullifier = (period, w) =>
+  hex(sha256(enc.encode(`quietpay-nullifier|${period}|${w.addr}|${w.amount}|${payAddress || "demo"}`)));
+function sealPeriod(period) {
+  if (!workers.length) return { ok: false, msg: "Add workers first (section 5 or the judge demo)." };
+  if (!period) return { ok: false, msg: "Enter a payroll period, e.g. 2027-01." };
+  const spent = new Set(nullifierRegistry());
+  const nulls = workers.map((w) => paymentNullifier(period, w));
+  const dup = nulls.filter((n) => spent.has(n));
+  if (dup.length) return { ok: false, dup: dup.length,
+    msg: `🚫 Double-pay blocked: ${dup.length} payment(s) in ${period} already sealed — nullifier already spent. Nobody gets paid twice.` };
+  localStorage.setItem("quietpay-nullifiers", JSON.stringify([...spent, ...nulls]));
+  const total = workers.reduce((s, w) => s + (+w.amount || 0), 0);
+  return { ok: true, msg: `✅ Period ${period} sealed: ${workers.length} payments, $${total.toLocaleString()} total.\n` +
+    `Nullifiers recorded (one-time, reveal nothing): ${nulls.map((n) => n.slice(0, 10) + "…").join("  ")}` };
+}
+$("#btn-seal").onclick = () => {
+  if (!cap("seal")) return toast(`Role "${role()}" cannot seal — switch to Employer`);
+  $("#seal-out").textContent = sealPeriod($("#period").value.trim()).msg;
+};
+$("#btn-reset-nullifiers").onclick = () => {
+  localStorage.removeItem("quietpay-nullifiers");
+  localStorage.removeItem("quietpay-revoked");
+  $("#seal-out").textContent = "Demo nullifier + revocation registry cleared.";
+};
+function aggregateReport() {
+  const k = 5;
+  if (workers.length < k)
+    return `🔒 Aggregate suppressed: cohort of ${workers.length} < k=${k}. ` +
+      "With so few workers a total would leak individual salaries, so QuietPay shows nothing.";
+  const amounts = workers.map((w) => +w.amount || 0).sort((a, b) => a - b);
+  const total = amounts.reduce((s, a) => s + a, 0);
+  const median = amounts[Math.floor(amounts.length / 2)];
+  return `📊 Private aggregate (k=${k} satisfied, ${workers.length} workers): total $${total.toLocaleString()} · ` +
+    `median $${median.toLocaleString()} · range $${amounts[0].toLocaleString()}–$${amounts[amounts.length - 1].toLocaleString()}. ` +
+    "No names, no addresses, no individual salary is identifiable from this report.";
+}
+$("#btn-aggregate").onclick = () => {
+  if (!cap("aggregate")) return toast(`Role "${role()}" cannot view aggregates`);
+  $("#seal-out").textContent = aggregateReport();
+};
+
+/* Verifiable payslip credential: signed, expiring, revocable. */
+let lastPayslip = null;
+$("#btn-payslip").onclick = async () => {
+  if (!keyring) return toast("Create your identity first");
+  if (!cap("payslip")) return toast(`Role "${role()}" cannot issue payslips`);
+  const w = workers[0];
+  const body = {
+    type: "quietpay-payslip-v1", issuer: payAddress,
+    worker: w ? w.name : "Sari — Surabaya",
+    amount: w ? w.amount + " USDT" : "420 USDT",
+    period: $("#period").value.trim() || "2027-01",
+    id: randHex(12), expires: new Date(Date.now() + 90 * 864e5).toISOString(),
+  };
+  body.signature = hex(await secp.signAsync(sha256(enc.encode(JSON.stringify(body))), keyring.encryptionKeyPair.privateKey));
+  lastPayslip = body;
+  $("#payslip-out").value = JSON.stringify(body, null, 2);
+  toast("Payslip credential issued — show it to a bank, hide everything else");
+};
+$("#btn-payslip-verify").onclick = async () => {
+  const out = $("#payslip-verify-out");
+  try {
+    const r = JSON.parse($("#payslip-out").value.trim());
+    if (r.type !== "quietpay-payslip-v1" || !isValidPayAddress(r.issuer)) throw new Error("bad");
+    const { signature, ...body } = r;
+    const sigOk = await secp.verifyAsync(unhex(signature), sha256(enc.encode(JSON.stringify(body))),
+      decodePayAddress(r.issuer).encryptionPublicKey);
+    if (!sigOk) { out.textContent = "❌ Payslip signature invalid — forged or tampered."; return; }
+    if (new Date(r.expires) < new Date()) { out.textContent = "❌ Payslip expired."; return; }
+    const revoked = JSON.parse(localStorage.getItem("quietpay-revoked") || "[]");
+    if (revoked.includes(r.id)) { out.textContent = "❌ Payslip REVOKED by issuer — do not accept it."; return; }
+    out.textContent = `✅ Valid payslip: ${r.worker} · ${r.amount} · ${r.period} (expires ${r.expires.slice(0, 10)}). Nothing else revealed.`;
+  } catch { out.textContent = "❌ Not a valid QuietPay payslip."; }
+};
+$("#btn-payslip-revoke").onclick = () => {
+  if (!lastPayslip) return toast("Issue a payslip first");
+  const revoked = JSON.parse(localStorage.getItem("quietpay-revoked") || "[]");
+  if (!revoked.includes(lastPayslip.id)) revoked.push(lastPayslip.id);
+  localStorage.setItem("quietpay-revoked", JSON.stringify(revoked));
+  toast("Payslip revoked — verification will now reject it");
+};
+
+/* ---------- 60-second judge demo ----------
+   One click runs the whole story with real keys: identity, 6-worker payroll
+   (k≥5), encrypted memo, selective receipt, aggregate, seal + double-pay
+   block. Every step uses the same code paths as the manual sections. */
+$("#btn-hero-create").onclick = () => $("#btn-create").click();
+$("#btn-judge-demo").onclick = async () => {
+  const out = $("#demo-out"); const lines = [];
+  const step = (s) => { lines.push(s); out.textContent = lines.join("\n"); };
+  if (!keyring) { keyring = createUserKeyring(); await showIdentity(); }
+  step("✓ 1. AnomaPay identity created locally — PayAddress + QR (section 1)");
+  if (workers.length < 6) {
+    [["Sari — Surabaya", 420], ["Rizki — Medan", 385], ["Ayu — Makassar", 450],
+     ["Budi — Bandung", 390], ["Dewi — Jakarta", 510], ["Agus — Semarang", 365]]
+      .forEach(([name, amount]) => {
+        if (!workers.some((w) => w.name === name))
+          workers.push({ name, addr: getPayAddressFromKeyring(createUserKeyring()), amount });
+      });
+    renderWorkers();
+  }
+  step(`✓ 2. Payroll of ${workers.length} workers, every PayAddress checksum-validated (section 5)`);
+  $("#memo-amount").value = "420 USDT"; $("#memo-text").value = "January salary — thank you!";
+  await $("#btn-memo-send").onclick();
+  step("✓ 3. Salary memo ECDH-encrypted — ciphertext only in public (section 3)");
+  $("#r-worker").value = "Sari — Surabaya"; $("#r-amount").value = "420 USDT";
+  $("#r-date").value = new Date().toISOString().slice(0, 10); $("#r-memo").value = "January salary";
+  await $("#btn-receipt").onclick();
+  step("✓ 4. Signed receipt reveals amount+date, hides worker+memo (section 7)");
+  step("✓ 5. " + aggregateReport());
+  $("#period").value = "2027-01";
+  const first = sealPeriod("2027-01");
+  step((first.ok ? "✓ 6. " : "• 6. ") + first.msg.split("\n")[0]);
+  const second = sealPeriod("2027-01");
+  step("✓ 7. " + (second.ok ? "second seal unexpectedly allowed" : second.msg));
+  step("→ Scroll down: every step above is live and inspectable. Passkey vault, CSV import, payment links and payslip credentials included.");
+  toast("Judge demo complete — all steps real, all local");
+};

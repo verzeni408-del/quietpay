@@ -10,7 +10,7 @@
   payment links/QR, selective-disclosure signed receipts (reveal amount+date
   for taxes, keep memo/counterparty hidden), and encrypted vault backup —
   all local in the browser with the official @anomaorg/anoma-app-sdk.
-  Threat model documented in SECURITY.md. Shielded settlement wiring is
+  Employer controls: RBAC roles, anti-double-pay payment nullifiers, k>=5 cohort-suppressed aggregate reporting, signed/expiring/revocable payslip credentials, 60-second one-click judge demo, mobile-first UI. Docs: JUDGE/ARCHITECTURE/SECURITY/RESEARCH/BUSINESS/TESTING + desktop/mobile screenshots; e2e tests 8/8. Shielded settlement wiring is
   isolated, ready for Heliax backend credentials; no fake transfers.
 
 ## Draft post X (posting hanya atas kata Varaz)

@@ -48,8 +48,21 @@ everything runs locally in the browser, no server, no signup.
 10. **Encrypted vault backup** — export/import the keyring as an AES-GCM
     encrypted file, so moving phones does not mean losing your identity.
 
-See [SECURITY.md](SECURITY.md) for the full threat model, cryptographic
-choices, and honest limits.
+11. **Employer controls** — role-based access (employer / payroll admin /
+    worker / auditor), **anti-double-pay nullifiers** (sealing a payroll
+    period records a one-time nullifier per payment; paying the same salary
+    twice is rejected), **k≥5 private aggregate reporting** (small cohorts
+    are suppressed so totals can't leak individual salaries), and
+    **verifiable payslip credentials** (signed, expiring, revocable — show a
+    bank your income, hide everything else).
+12. **60-second judge demo** — one click runs identity → payroll → encrypted
+    memo → selective receipt → aggregate → seal → double-pay block, with real
+    keys. Mobile-first UI throughout.
+
+Docs: [JUDGE.md](JUDGE.md) · [ARCHITECTURE.md](ARCHITECTURE.md) ·
+[SECURITY.md](SECURITY.md) · [RESEARCH.md](RESEARCH.md) ·
+[BUSINESS.md](BUSINESS.md) · [TESTING.md](TESTING.md) ·
+screenshots in [screenshots/](screenshots/) (desktop + mobile).
 
 ## Honest scope
 

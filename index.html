@@ -35,6 +35,12 @@ code{word-break:break-all;color:var(--acc);font-size:.85rem}
 #toast.show{transform:translateX(-50%)}
 footer{color:var(--mut);text-align:center;padding:0 20px 44px;font-size:.88rem;line-height:1.6}
 .badge{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:3px 12px;font-size:.8rem;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px auto 4px;max-width:760px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:99px;padding:6px 13px;font-size:.82rem}
+.chip b{color:var(--txt)} .hero-cta{margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;margin:5px 0;font:inherit}
+#demo-out{white-space:pre-line;line-height:1.75;font-weight:600}
+@media(max-width:640px){h1{font-size:2.1rem}header{padding-top:30px}.card{padding:17px}.keyrow{grid-template-columns:1fr}.keyrow span{grid-column:1}.row>*{flex:1 1 100%}.row button{flex:1 1 auto}}
 </style></head><body>
 <header>
   <div class="badge">BNB Chain Privacy Hackathon · AnomaPay track</div>
@@ -42,6 +48,19 @@ footer{color:var(--mut);text-align:center;padding:0 20px 44px;font-size:.88rem;l
   <p class="sub">Private payroll for freelancers &amp; gig workers. Your salary is nobody's
   business — not your neighbours', not a block explorer's. Built on the real
   <b>@anomaorg/anoma-app-sdk</b>: keyring, PayAddress and encrypted memos run 100% in your browser.</p>
+  <div class="chips">
+    <span class="chip">🔑 <b>Passkey</b> vault, no seed phrase</span>
+    <span class="chip">✉️ <b>ECDH</b> encrypted memos</span>
+    <span class="chip">🧾 <b>Selective-disclosure</b> receipts</span>
+    <span class="chip">🚫 <b>Anti double-pay</b> nullifiers</span>
+    <span class="chip">📊 <b>k≥5</b> private reporting</span>
+    <span class="chip">🇮🇩 Built for <b>gig workers</b></span>
+  </div>
+  <div class="hero-cta">
+    <button id="btn-judge-demo">▶ 60-second judge demo</button>
+    <button class="ghost" id="btn-hero-create">Create my identity</button>
+  </div>
+  <p class="hint" id="demo-out" style="max-width:640px;margin:14px auto 0;text-align:left"></p>
 </header>
 <main>
   <section class="card" id="pay-request" hidden>
@@ -177,6 +196,39 @@ footer{color:var(--mut);text-align:center;padding:0 20px 44px;font-size:.88rem;l
     <textarea id="receipt-in" rows="4" placeholder="Paste a receipt JSON to verify it"></textarea>
     <button class="ghost" id="btn-receipt-verify">Verify receipt</button>
     <p id="receipt-verify-out" style="font-weight:700"></p>
+  </section>
+  <section class="card">
+    <h2>8 · Employer controls: roles, anti-double-pay, private reporting</h2>
+    <p class="hint">Payroll needs guardrails, not just privacy. Choose a role to see what it may do,
+    <b>seal</b> a payroll period so the same salary can never be paid twice (each payment gets a
+    one-time nullifier), and generate an aggregate report that reveals totals only for cohorts of
+    <b>5+ workers</b> — small teams are suppressed so nobody's salary can be reverse-engineered.</p>
+    <div class="row">
+      <select id="role">
+        <option value="employer">Employer — full control</option>
+        <option value="admin">Payroll admin — prepare, cannot seal</option>
+        <option value="worker">Worker — own identity + receipts</option>
+        <option value="auditor">Auditor — verify + aggregate only</option>
+      </select>
+      <input id="period" placeholder="Payroll period (e.g. 2027-01)">
+    </div>
+    <p class="hint" id="role-out" style="margin:6px 0"></p>
+    <div class="row">
+      <button id="btn-seal">🔏 Seal payroll period</button>
+      <button class="ghost" id="btn-aggregate">📊 Private aggregate report</button>
+      <button class="ghost" id="btn-reset-nullifiers">Reset demo registry</button>
+    </div>
+    <p id="seal-out" style="font-weight:700;white-space:pre-line;line-height:1.7"></p>
+    <p class="hint" style="margin:14px 0 4px"><b>Verifiable payslip credential</b> — issue a signed
+    payslip a worker can show a bank or landlord (amount + period only), then revoke it if it leaks.
+    Verification checks signature, expiry and the revocation list.</p>
+    <div class="row">
+      <button class="ghost" id="btn-payslip">Issue payslip credential</button>
+      <button class="ghost" id="btn-payslip-verify">Verify payslip</button>
+      <button class="ghost" id="btn-payslip-revoke">Revoke payslip</button>
+    </div>
+    <textarea id="payslip-out" rows="4" readonly placeholder="Payslip credential JSON appears here"></textarea>
+    <p id="payslip-verify-out" style="font-weight:700"></p>
   </section>
 </main>
 <footer>
