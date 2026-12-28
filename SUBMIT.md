@@ -4,19 +4,21 @@
 - Track: AnomaPay "Onchain Privacy Made Easy"
 - Judul: QuietPay — Private Payroll on BNB Chain
 - Deskripsi singkat: Private payroll for freelancers & gig workers. One-click
-  AnomaPay keyring + PayAddress, ECDH-encrypted payment memos, checksum
-  validation, encrypted payroll batches, amount-specific payment links/QR,
-  and selective-disclosure signed receipts (reveal amount+date for taxes,
-  keep memo/counterparty hidden) — all local in the browser with the
-  official @anomaorg/anoma-app-sdk. Shielded settlement wiring is isolated,
-  ready for Heliax backend credentials; no fake transfers.
+  AnomaPay keyring + PayAddress, passkey (WebAuthn PRF) vault with passphrase
+  fallback, ECDH-encrypted payment memos, checksum validation, CSV payroll
+  import with per-row validation, encrypted payroll batches, amount-specific
+  payment links/QR, selective-disclosure signed receipts (reveal amount+date
+  for taxes, keep memo/counterparty hidden), and encrypted vault backup —
+  all local in the browser with the official @anomaorg/anoma-app-sdk.
+  Threat model documented in SECURITY.md. Shielded settlement wiring is
+  isolated, ready for Heliax backend credentials; no fake transfers.
 
 ## Draft post X (posting hanya atas kata Varaz)
 Your salary is nobody's business. 💸
 QuietPay = private payroll on @BNBCHAIN with @anoma Pay:
-🔑 one-click PayAddress identity
+🔑 one-click PayAddress identity, passkey vault (no seed phrase)
 ✉️ ECDH-encrypted payment memos
-🧾 encrypted payroll batches + payment links/QR
+🧾 CSV payroll import + encrypted batches + payment links/QR
 🔏 selective-disclosure receipts — prove it to your accountant, hide the rest
 Built for the BNB Chain Privacy Hackathon (AnomaPay track).
 Try it: https://verzeni408-del.github.io/quietpay/
@@ -27,11 +29,13 @@ Try it: https://verzeni408-del.github.io/quietpay/
 2. (0:15) Klik toggle shielded. "With AnomaPay, the public learns only that a
    valid payment happened."
 3. (0:30) Create identity → PayAddress + QR muncul. "One click: a full
-   AnomaPay keyring, encoded into one PayAddress. Keys never leave the device."
+   AnomaPay keyring, encoded into one PayAddress. Keys never leave the device.
+   Protect it with a passkey — fingerprint unlock, no seed phrase."
 4. (0:50) Encrypt memo 420 USDT → ciphertext → decrypt. "Memos are ECDH +
    AES-GCM encrypted. Only the receiver's key can read them."
-5. (1:05) Add 3 demo workers → total → export encrypted payroll.
-   "Employers run payroll where salaries stay private — even in the file."
+5. (1:05) Paste CSV payroll → rows validated, bad line flagged → export
+   encrypted payroll. "Employers import their spreadsheet; every address is
+   checksum-checked, and salaries stay private — even in the file."
 6. (1:15) Create payment link 420 USDT → QR. "Ask to be paid with a link —
    checksum-verified before anyone pays."
 7. (1:25) Receipt: reveal amount+date only → verify ✓.

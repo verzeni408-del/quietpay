@@ -2,6 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuietPay — Private payroll on BNB Chain with AnomaPay</title>
+<meta name="description" content="Private payroll for freelancers & gig workers on BNB Chain, built on the official AnomaPay SDK. One-click PayAddress identity, passkey vault, encrypted memos, payment links/QR and selective-disclosure receipts — all local in your browser.">
+<meta property="og:title" content="QuietPay — Private payroll on BNB Chain">
+<meta property="og:description" content="Your salary is nobody's business. Shielded payroll with AnomaPay: PayAddress identity, encrypted memos, selective-disclosure receipts.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://verzeni408-del.github.io/quietpay/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤫</text></svg>">
 <style>
 :root{--bg:#0b0f1a;--card:#141b2e;--line:#26304d;--txt:#e8ecf6;--mut:#93a0bd;--acc:#f0b90b;--grn:#2ecc71}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt)}
@@ -54,12 +60,24 @@ footer{color:var(--mut);text-align:center;padding:0 20px 44px;font-size:.88rem;l
         <div><div class="hint" style="margin:0">Share this PayAddress to get paid privately:</div>
         <code id="pay-addr"></code><br><br><button class="ghost" id="btn-copy-addr">Copy PayAddress</button></div></div>
       <div id="key-breakdown" style="margin-top:14px"></div>
+    </div>
       <div class="row" style="margin-top:14px">
         <input id="pass" type="password" placeholder="Passphrase to save / unlock vault">
         <button class="ghost" id="btn-save">Save vault</button>
         <button class="ghost" id="btn-unlock">Unlock</button>
       </div>
-    </div>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost" id="btn-passkey-save">🔐 Protect vault with passkey</button>
+        <button class="ghost" id="btn-passkey-unlock">🔓 Unlock with passkey</button>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Passkey vault uses WebAuthn PRF: your fingerprint/face unlocks the
+      keyring — no seed phrase to write down, nothing leaves the device. Needs a passkey-capable
+      browser; passphrase vault above always works as fallback.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost" id="btn-backup-export">⬇ Export encrypted backup</button>
+        <label class="ghost" style="border:1px solid var(--line);border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;text-align:center">
+          ⬆ Import backup<input id="backup-file" type="file" accept=".json,.txt" hidden></label>
+      </div>
   </section>
 
   <section class="card">
@@ -116,6 +134,12 @@ footer{color:var(--mut);text-align:center;padding:0 20px 44px;font-size:.88rem;l
     <div id="workers"></div>
     <p>Total payroll: <b id="payroll-total">$0</b></p>
     <button class="ghost" id="btn-export">Export encrypted payroll file</button>
+    <p class="hint" style="margin:16px 0 4px">Already keep payroll in a spreadsheet? Paste CSV rows
+    (<code>name, PayAddress, amount</code> — any column order, commas/semicolons/tabs). Every address is
+    checksum-validated, duplicates are skipped, and bad rows are reported instead of silently paid.</p>
+    <textarea id="csv-in" rows="4" placeholder="Sari, &lt;PayAddress&gt;, 420&#10;Rizki, &lt;PayAddress&gt;, 385"></textarea>
+    <button class="ghost" id="btn-csv">Import CSV payroll</button>
+    <p id="csv-out" style="font-weight:700"></p>
   </section>
   <section class="card">
     <h2>6 · Payment link + QR</h2>

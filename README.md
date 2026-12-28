@@ -36,6 +36,20 @@ everything runs locally in the browser, no server, no signup.
    whose public half lives in your PayAddress. Anyone can verify the
    signature and disclosed fields; hidden fields cannot be read or
    brute-forced, and tampering breaks verification.
+8. **Passkey vault** — protect the keyring with WebAuthn PRF: fingerprint or
+   face unlocks the vault, no seed phrase to write down. The PRF output
+   never leaves the authenticator; browsers without PRF support get an
+   honest error and the passphrase vault remains as fallback.
+9. **CSV payroll import** — paste messy spreadsheet rows (any column order,
+   commas/semicolons/tabs, `$` amounts). The PayAddress column is found by
+   checksum, duplicates are skipped, and bad rows are reported by line
+   number instead of being silently paid. Each worker row also copies a
+   ready-to-send payment link.
+10. **Encrypted vault backup** — export/import the keyring as an AES-GCM
+    encrypted file, so moving phones does not mean losing your identity.
+
+See [SECURITY.md](SECURITY.md) for the full threat model, cryptographic
+choices, and honest limits.
 
 ## Honest scope
 

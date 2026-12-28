@@ -46,6 +46,7 @@ $("#btn-create").onclick = async () => {
 $("#btn-copy-addr").onclick = () => { navigator.clipboard.writeText(payAddress); toast("PayAddress copied"); };
 
 $("#btn-save").onclick = async () => {
+  if (!keyring) return toast("Create/unlock your identity first");
   const p = $("#pass").value;
   if (p.length < 6) return toast("Passphrase min. 6 characters");
   const blob = await encryptJson(passKey(p), toUserKeyringJson(keyring));
@@ -105,8 +106,18 @@ $("#btn-verify").onclick = () => {
 function renderWorkers() {
   $("#workers").innerHTML = workers.map((w, i) =>
     `<div class="wrow"><span>${w.name}</span><code>${short(w.addr, 8)}</code><b>$${w.amount}</b>
+     <button data-link="${i}" class="del" title="Copy this worker's payment link">🔗</button>
      <button data-i="${i}" class="del">✕</button></div>`).join("");
-  document.querySelectorAll(".del").forEach((b) => b.onclick = () => { workers.splice(+b.dataset.i, 1); renderWorkers(); });
+  document.querySelectorAll(".del[data-i]").forEach((b) => b.onclick = () => { workers.splice(+b.dataset.i, 1); renderWorkers(); });
+  document.querySelectorAll("[data-link]").forEach((b) => b.onclick = () => {
+    const w = workers[+b.dataset.link];
+    const u = new URL(location.href.split("?")[0].split("#")[0]);
+    u.searchParams.set("pay", w.addr);
+    u.searchParams.set("amount", w.amount + " USDT");
+    u.searchParams.set("label", "Payroll — " + w.name);
+    navigator.clipboard.writeText(u.toString());
+    toast(`Payment link for ${w.name} copied`);
+  });
   $("#payroll-total").textContent = "$" + workers.reduce((s, w) => s + (+w.amount || 0), 0).toLocaleString();
 }
 $("#btn-add-worker").onclick = () => {
@@ -244,4 +255,123 @@ $("#btn-receipt-verify").onclick = async () => {
     out.textContent = `✅ Valid receipt. Revealed — ${parts.join(" · ") || "nothing"}. ` +
       `Still hidden: ${hidden.join(", ") || "nothing"}.`;
   } catch { out.textContent = "❌ Not a valid QuietPay receipt."; }
+};
+
+/* ---------- Passkey vault (WebAuthn PRF) ----------
+   The passkey's PRF output never leaves the authenticator; we hash it into
+   the AES-GCM key that encrypts the keyring vault. No seed phrase, and the
+   passphrase vault above remains as fallback. If the browser/authenticator
+   has no PRF support we say so honestly instead of faking it. */
+const PRF_SALT = sha256(enc.encode("quietpay-passkey-prf-v1"));
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)))
+  .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function prfKey(credIdBytes) {
+  const assertion = await navigator.credentials.get({
+    publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials: credIdBytes ? [{ type: "public-key", id: credIdBytes }] : [],
+      userVerification: "preferred",
+      extensions: { prf: { eval: { first: PRF_SALT } } },
+    },
+  });
+  const first = assertion.getClientExtensionResults()?.prf?.results?.first;
+  if (!first) throw new Error("no-prf");
+  return { key: sha256(new Uint8Array(first)), credId: assertion.rawId };
+}
+$("#btn-passkey-save").onclick = async () => {
+  if (!keyring) return toast("Create/unlock your identity first");
+  if (!window.PublicKeyCredential) return toast("Passkeys not supported in this browser");
+  try {
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: "QuietPay" },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "quietpay-user", displayName: "QuietPay user" },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+        authenticatorSelection: { residentKey: "preferred", userVerification: "preferred" },
+        extensions: { prf: { eval: { first: PRF_SALT } } },
+      },
+    });
+    /* Most platforms only return PRF output on get(), so confirm once now. */
+    const { key } = await prfKey(cred.rawId);
+    const blob = await encryptJson(key, toUserKeyringJson(keyring));
+    localStorage.setItem("quietpay-passkey-vault", JSON.stringify({ credId: b64u(cred.rawId), blob }));
+    toast("Vault protected by passkey — fingerprint/face unlocks it");
+  } catch (e) {
+    toast(e.message === "no-prf"
+      ? "This passkey has no PRF support — use the passphrase vault"
+      : "Passkey setup cancelled or failed");
+  }
+};
+$("#btn-passkey-unlock").onclick = async () => {
+  const saved = localStorage.getItem("quietpay-passkey-vault");
+  if (!saved) return toast("No passkey vault in this browser yet");
+  if (!window.PublicKeyCredential) return toast("Passkeys not supported in this browser");
+  try {
+    const { credId, blob } = JSON.parse(saved);
+    const { key } = await prfKey(unb64u(credId));
+    const json = await decryptJson(key, blob, (k, v) => v);
+    keyring = fromUserKeyringJson(json);
+    await showIdentity();
+    toast("Vault unlocked with passkey");
+  } catch { toast("Passkey unlock failed"); }
+};
+
+/* ---------- Encrypted vault backup (export / import) ---------- */
+$("#btn-backup-export").onclick = async () => {
+  if (!keyring) return toast("Create/unlock your identity first");
+  const p = $("#pass").value;
+  if (p.length < 6) return toast("Set a passphrase (min. 6) for the backup");
+  const blob = await encryptJson(passKey(p), toUserKeyringJson(keyring));
+  const file = { type: "quietpay-vault-backup-v1", created: new Date().toISOString(), blob };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
+  a.download = "quietpay-vault-backup.json"; a.click();
+  toast("Encrypted backup downloaded — useless without your passphrase");
+};
+$("#backup-file").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const p = $("#pass").value;
+  if (p.length < 6) return toast("Enter the backup passphrase first");
+  try {
+    const file = JSON.parse(await f.text());
+    if (file.type !== "quietpay-vault-backup-v1") throw new Error("bad file");
+    const json = await decryptJson(passKey(p), file.blob, (k, v) => v);
+    keyring = fromUserKeyringJson(json);
+    await showIdentity();
+    toast("Backup imported — identity restored");
+  } catch { toast("Import failed — wrong passphrase or not a QuietPay backup"); }
+  e.target.value = "";
+};
+
+/* ---------- CSV payroll import ----------
+   Messy spreadsheet rows in, validated payroll out: the PayAddress column is
+   found by checksum (any column order), amounts are parsed, duplicates and
+   header rows are skipped, and every bad row is reported by line number. */
+$("#btn-csv").onclick = () => {
+  const lines = $("#csv-in").value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return toast("Paste CSV rows first");
+  let added = 0; const bad = [];
+  lines.forEach((line, idx) => {
+    const cells = line.split(/[,;\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
+    const addr = cells.find((c) => isValidPayAddress(c));
+    if (!addr) {
+      const isHeader = cells.every((c) => /^(name|worker|address|payaddress|amount|salary|gaji|nama)$/i.test(c));
+      if (!isHeader) bad.push(idx + 1);
+      return;
+    }
+    const rest = cells.filter((c) => c !== addr);
+    const amountCell = rest.find((c) => /^[$€]?\s*[\d][\d.,]*$/.test(c));
+    const amount = amountCell ? parseFloat(amountCell.replace(/[$€\s]/g, "").replace(/,/g, "")) : NaN;
+    const name = rest.filter((c) => c !== amountCell).join(" ").trim() || "Worker";
+    if (!amount || amount <= 0) { bad.push(idx + 1); return; }
+    if (workers.some((w) => w.addr === addr && w.name === name)) return; // duplicate
+    workers.push({ name, addr, amount }); added++;
+  });
+  renderWorkers();
+  $("#csv-out").textContent =
+    `✅ ${added} worker(s) imported${bad.length ? ` · ⚠ skipped bad line(s): ${bad.join(", ")}` : ""}`;
+  toast(added ? `Imported ${added} worker(s)` : "No valid rows found");
 };
