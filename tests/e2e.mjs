@@ -35,10 +35,30 @@ checks.push(['tax csv disclosed only', tax.includes('date,amount') && tax.includ
 await page.click('#btn-lang'); await page.waitForTimeout(200);
 checks.push(['bahasa indonesia', (await page.textContent('[data-i18n=h9]')).includes('Riwayat gaji')]);
 await page.click('#btn-lang'); await page.waitForTimeout(200);
+await page.evaluate(()=>window.scrollTo(0,0));
+await page.click('#btn-settings'); await page.waitForTimeout(200);
+checks.push(['settings gear opens panel', await page.locator('#settings-panel').isVisible()
+  && (await page.textContent('#settings-title')).includes('Settings')]);
+await page.check('#set-big-text'); await page.waitForTimeout(150);
+checks.push(['settings large text persists', await page.evaluate(() =>
+  document.documentElement.classList.contains('big-text')
+  && JSON.parse(localStorage.getItem('quietpay-settings')).bigText === true)]);
+await page.uncheck('#set-big-text');
+await page.click('#set-lang-id'); await page.waitForTimeout(200);
+checks.push(['settings language id', (await page.textContent('#settings-title')).includes('Pengaturan')]);
+await page.click('#set-lang-en'); await page.waitForTimeout(150);
+await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+checks.push(['settings esc closes', !(await page.locator('#settings-panel').isVisible())]);
 await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#toast').classList.remove('show')}); await page.waitForTimeout(400);
 await page.screenshot({path:root+'/screenshots/desktop.png'});
 await page.setViewportSize({width:390,height:844}); await page.goto(`http://127.0.0.1:${port}/`);
 await page.waitForTimeout(600); await page.screenshot({path:root+'/screenshots/mobile.png'});
+checks.push(['settings gear visible mobile, no h-overflow', await page.evaluate(() =>
+  !!document.querySelector('#btn-settings')?.offsetParent
+  && document.documentElement.scrollWidth <= window.innerWidth)]);
+await page.click('#btn-settings'); await page.waitForTimeout(300);
+await page.screenshot({path:root+'/screenshots/settings.png'});
+await page.click('#btn-settings-close');
 let pass=0; for(const [n,ok] of checks){console.log((ok?'PASS':'FAIL')+' '+n); if(ok)pass++}
 console.log(`RESULT ${pass}/${checks.length} pageerrors=${errors.length} ${errors.join(';')}`);
 await browser.close(); srv.close(); process.exit(pass===checks.length&&!errors.length?0:1);

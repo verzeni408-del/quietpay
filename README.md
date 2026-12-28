@@ -76,6 +76,9 @@ screenshots in [screenshots/](screenshots/) (desktop + mobile).
 23. **Encrypted salary history + tax export** — only disclosed receipt
     fields are stored (AES-GCM at rest); one click exports a clean tax CSV.
     Hidden fields never enter the history.
+24. **Settings gear ⚙️** — a real settings panel in the top bar (mobile and
+    PC): language ID/EN, large text, reduced animation (both persisted),
+    section menu, vault shortcut, and clear-local-data with confirmation.
 
 ## Honest scope
 

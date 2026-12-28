@@ -535,6 +535,13 @@ const I18N = {
     h7: "7 · Selective-disclosure receipt", h8: "8 · Employer controls: roles, anti-double-pay, private reporting",
     h9: "9 · Salary history & tax export",
     "history-hint": "Workers: keep a private record of what you were paid. Only the fields you chose to reveal in a receipt are stored, AES-GCM encrypted with your keyring's storage key — and one click exports a clean CSV for your accountant or tax report. Hidden fields never enter the history.",
+    "set-title": "⚙️ Settings", "set-lang": "Language", "set-display": "Display",
+    "set-big": "Large text", "set-motion": "Reduce animation", "set-menu": "Menu",
+    "nav-identity": "👤 Identity", "nav-payroll": "👥 Payroll", "nav-receipt": "🧾 Receipts",
+    "nav-controls": "🎛️ Controls", "nav-history": "🗂️ History", "nav-pitch": "🎬 Watch pitch",
+    "set-security": "Security & data", "nav-vault": "🔐 Vault & backup", "nav-roles": "🛡️ Roles",
+    "set-clear": "🗑️ Clear local data",
+    "set-about": "QuietPay · AnomaPay track. Your keys and settings stay on this device — there is no account and no server.",
   },
   id: {
     badge: "BNB Chain Privacy Hackathon · track AnomaPay",
@@ -545,6 +552,13 @@ const I18N = {
     h7: "7 · Receipt selective-disclosure", h8: "8 · Kontrol employer: peran, anti-bayar-dobel, laporan privat",
     h9: "9 · Riwayat gaji & ekspor pajak",
     "history-hint": "Pekerja: simpan catatan privat gajimu. Hanya field yang kamu pilih untuk dibuka di receipt yang disimpan, terenkripsi AES-GCM dengan storage key keyring-mu — satu klik ekspor CSV rapi buat akuntan/laporan pajak. Field tersembunyi tidak pernah masuk riwayat.",
+    "set-title": "⚙️ Pengaturan", "set-lang": "Bahasa", "set-display": "Tampilan",
+    "set-big": "Teks besar", "set-motion": "Kurangi animasi", "set-menu": "Menu",
+    "nav-identity": "👤 Identitas", "nav-payroll": "👥 Payroll", "nav-receipt": "🧾 Receipt",
+    "nav-controls": "🎛️ Kontrol", "nav-history": "🗂️ Riwayat", "nav-pitch": "🎬 Tonton pitch",
+    "set-security": "Keamanan & data", "nav-vault": "🔐 Vault & backup", "nav-roles": "🛡️ Peran",
+    "set-clear": "🗑️ Hapus data lokal",
+    "set-about": "QuietPay · track AnomaPay. Kunci dan pengaturanmu tetap di perangkat ini — tidak ada akun, tidak ada server.",
   },
 };
 let lang = localStorage.getItem("quietpay-lang") || "en";
@@ -555,11 +569,61 @@ function applyLang() {
     if (v) el.innerHTML = v;
   });
   $("#btn-lang").textContent = lang === "id" ? "🇬🇧 EN" : "🇮🇩 ID";
+  $("#set-lang-id").classList.toggle("active", lang === "id");
+  $("#set-lang-en").classList.toggle("active", lang === "en");
+  $("#btn-settings").setAttribute("aria-label", lang === "id" ? "Pengaturan" : "Settings");
+  $("#btn-settings").title = lang === "id" ? "Pengaturan" : "Settings";
   localStorage.setItem("quietpay-lang", lang);
 }
-$("#btn-lang").onclick = () => { lang = lang === "id" ? "en" : "id"; applyLang();
-  toast(lang === "id" ? "Bahasa Indonesia aktif" : "English active"); };
+function setLang(next) {
+  lang = next; applyLang();
+  toast(lang === "id" ? "Bahasa Indonesia aktif" : "English active");
+}
+$("#btn-lang").onclick = () => setLang(lang === "id" ? "en" : "id");
+$("#set-lang-id").onclick = () => setLang("id");
+$("#set-lang-en").onclick = () => setLang("en");
 applyLang();
+
+/* Settings gear: the panel every app has. Language, large text and reduced
+   motion persist on-device; menu links jump to each section; clearing local
+   data removes vault/history/registries from this browser only. */
+const settings = (() => {
+  try { return JSON.parse(localStorage.getItem("quietpay-settings") || "{}"); }
+  catch { return {}; }
+})();
+function applySettings() {
+  document.documentElement.classList.toggle("big-text", !!settings.bigText);
+  document.body.classList.toggle("reduce-motion", !!settings.reduceMotion);
+  $("#set-big-text").checked = !!settings.bigText;
+  $("#set-reduce-motion").checked = !!settings.reduceMotion;
+  localStorage.setItem("quietpay-settings", JSON.stringify(settings));
+}
+$("#set-big-text").onchange = (e) => { settings.bigText = e.target.checked; applySettings(); };
+$("#set-reduce-motion").onchange = (e) => { settings.reduceMotion = e.target.checked; applySettings(); };
+applySettings();
+function openSettings(open) {
+  $("#settings-panel").hidden = !open;
+  $("#settings-overlay").hidden = !open;
+  $("#btn-settings").setAttribute("aria-expanded", String(open));
+  if (open) $("#btn-settings-close").focus();
+}
+$("#btn-settings").onclick = () => openSettings($("#settings-panel").hidden);
+$("#btn-settings-close").onclick = () => openSettings(false);
+$("#settings-overlay").onclick = () => openSettings(false);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("#settings-panel").hidden) openSettings(false);
+});
+document.querySelectorAll("#settings-panel .set-nav a[href^='#']").forEach((a) =>
+  a.addEventListener("click", () => openSettings(false)));
+$("#btn-clear-data").onclick = () => {
+  const msg = lang === "id"
+    ? "Hapus vault, riwayat, dan data QuietPay lokal dari browser ini? Identitas yang belum di-backup akan hilang."
+    : "Clear the vault, history and local QuietPay data from this browser? An identity without a backup will be lost.";
+  if (!confirm(msg)) return;
+  for (const k of ["quietpay-vault", "quietpay-passkey-vault", "quietpay-history",
+    "quietpay-nullifiers", "quietpay-revoked"]) localStorage.removeItem(k);
+  location.reload();
+};
 
 /* Denomination split: paying one odd amount fingerprints the salary.
    Splitting into standard denominations makes each note look like everyone
