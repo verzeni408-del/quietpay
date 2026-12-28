@@ -45,6 +45,8 @@ footer{color:var(--mut);text-align:center;padding:0 20px 44px;font-size:.88rem;l
 select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;margin:5px 0;font:inherit}
 #demo-out{white-space:pre-line;line-height:1.75;font-weight:600}
 .topbar{display:none}
+.mobile-stats{display:none}
+.vault-panel,.control-panel{background:#0d1322;border:1px solid var(--line);border-radius:16px;padding:18px}
 .vault-panel h3{margin:0 0 12px;font-size:1rem}
 .control-panel{min-width:0}
 /* PC / desktop mode: BNB black-and-yellow dashboard. Components are placed
@@ -151,7 +153,92 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
 }
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-@media(max-width:640px){h1{font-size:2.1rem}header{padding-top:30px}.card{padding:17px}.keyrow{grid-template-columns:1fr}.keyrow span{grid-column:1}.row>*{flex:1 1 100%}.row button{flex:1 1 auto}}
+/* Mobile / tablet: app-like BNB black-and-yellow, layered depth instead of
+   flat stacked cards. Desktop rules above are untouched. */
+@media(max-width:1023px){
+ body{background:
+   radial-gradient(560px 340px at 92% -90px,rgba(240,185,11,.20) 0,transparent 62%),
+   radial-gradient(640px 420px at -18% 240px,rgba(38,64,140,.42) 0,transparent 64%),var(--bg)}
+ .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+   padding:11px 16px;background:rgba(11,15,26,.88);border-bottom:1px solid rgba(240,185,11,.30);
+   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ .brand{display:flex;align-items:center;gap:9px;color:var(--txt);text-decoration:none;
+   font-size:1.05rem;font-weight:850;letter-spacing:-.02em}
+ .brand-mark{display:grid;place-items:center;width:33px;height:33px;border-radius:9px;
+   background:linear-gradient(145deg,#ffd34d,var(--acc));color:#111;font-weight:950;
+   box-shadow:0 6px 18px rgba(240,185,11,.35),inset 0 1px 0 rgba(255,255,255,.55)}
+ .top-links{display:none}
+ .top-cta{margin-left:auto;color:#111;background:var(--acc);text-decoration:none;font-weight:800;
+   font-size:.88rem;padding:9px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(240,185,11,.28)}
+ header{text-align:left;padding:30px 18px 24px;border-bottom:1px solid rgba(38,48,77,.75);
+   background:linear-gradient(180deg,rgba(240,185,11,.07),transparent 58%)}
+ .badge{font-size:.72rem;line-height:1.45;padding:5px 11px;background:rgba(240,185,11,.10);
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+ h1{font-size:3.35rem;line-height:.98;letter-spacing:-.045em;margin-top:16px;
+   text-shadow:0 10px 34px rgba(0,0,0,.45)}
+ .sub{margin:14px 0 0;font-size:1.02rem;line-height:1.62}
+ .sub b{color:var(--txt)}
+ .mobile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 4px;
+   padding:15px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .mobile-stats b{display:block;color:var(--acc);font-family:ui-monospace,monospace;
+   font-size:1.28rem;line-height:1.1}
+ .mobile-stats span{display:block;color:var(--mut);font-size:.76rem;line-height:1.35;margin-top:4px}
+ .chips{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0 0;max-width:none}
+ .chip{display:block;min-height:58px;text-align:left;border-radius:14px;
+   padding:10px 12px;font-size:.84rem;line-height:1.35;color:var(--mut);
+   background:linear-gradient(160deg,rgba(38,48,77,.72),rgba(13,19,34,.92));
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 24px rgba(0,0,0,.24)}
+ .hero-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+ .hero-cta #btn-judge-demo{grid-column:1/-1;min-height:56px;font-size:1.02rem;border-radius:14px;
+   background:linear-gradient(145deg,#ffd34d,var(--acc));
+   box-shadow:0 12px 30px rgba(240,185,11,.34),inset 0 1px 0 rgba(255,255,255,.55)}
+ .hero-cta button,.hero-cta a,.hero-cta a button{width:100%;min-height:52px;border-radius:14px}
+ .hero-cta .ghost{background:rgba(20,27,46,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+ #demo-out{margin:16px 0 0!important;max-width:none!important;padding:16px 18px;
+   background:rgba(13,19,34,.92);border:1px solid var(--line);border-left:4px solid var(--acc);
+   border-radius:14px;color:var(--txt)}
+ #demo-out:empty{display:none}
+ main{padding:18px 14px 52px;gap:15px}
+ section{scroll-margin-top:70px}
+ .card{padding:20px 18px;border-radius:20px;
+   background:linear-gradient(165deg,#18223c 0%,var(--card) 46%,#10182b 100%);
+   box-shadow:inset 0 3px 0 rgba(240,185,11,.85),inset 0 1px 0 rgba(255,255,255,.05),
+     0 18px 42px rgba(0,0,0,.34)}
+ .card h2{font-size:1.32rem;letter-spacing:-.02em;line-height:1.25}
+ .hint{font-size:.94rem}
+ button,input,textarea,select{min-height:52px;border-radius:13px;font-size:16px}
+ button{box-shadow:0 8px 22px rgba(240,185,11,.20)}
+ button.ghost{box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+ input,textarea,select{background:rgba(9,13,24,.92);padding:12px 13px;
+   box-shadow:inset 0 2px 8px rgba(0,0,0,.28)}
+ .identity-grid,.controls-grid{display:grid;gap:16px;margin-top:16px}
+ .vault-panel,.control-panel{padding:17px;border-radius:16px;
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 28px rgba(0,0,0,.24)}
+ .vault-panel .row,.control-panel .row{display:grid;grid-template-columns:1fr;gap:9px}
+ .vault-panel label{display:flex;align-items:center;justify-content:center;min-height:52px}
+ #id-box .row{display:grid;justify-items:center;text-align:center;gap:14px}
+ #qr{width:164px;height:164px;box-shadow:0 14px 34px rgba(0,0,0,.36)}
+ .keyrow{grid-template-columns:1fr;padding:11px 0}
+ .keyrow span{grid-column:1}
+ .ledger{padding:17px;border:1px solid var(--line);overflow-wrap:anywhere;
+   box-shadow:inset 0 2px 12px rgba(0,0,0,.34)}
+ .row>*{flex:1 1 100%}
+ .row button{flex:1 1 auto}
+ .reveal-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .reveal-row label{display:flex;align-items:center;gap:8px;min-height:48px;padding:9px 11px;
+   border:1px solid var(--line);border-radius:12px;background:rgba(9,13,24,.85);font-weight:650}
+ .reveal-row input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--acc)}
+ .wrow{align-items:flex-start}
+ #link-qr{width:164px;height:164px;background:#fff;border-radius:14px;padding:6px;
+   box-shadow:0 14px 34px rgba(0,0,0,.36)}
+ footer{padding:4px 22px 42px}
+}
+@media(max-width:380px){
+ h1{font-size:2.85rem}.chip{font-size:.79rem;padding:9px 10px}
+ .mobile-stats b{font-size:1.12rem}.mobile-stats span{font-size:.7rem}
+ .hero-cta{grid-template-columns:1fr}.hero-cta #btn-judge-demo{grid-column:auto}
+ .top-cta{font-size:.82rem;padding:8px 12px}
+}
 </style></head><body>
 <nav class="topbar" aria-label="QuietPay">
   <a class="brand" href="#top"><span class="brand-mark">Q</span>QuietPay</a>
@@ -167,6 +254,11 @@ select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--tx
   <p class="sub">Private payroll for freelancers &amp; gig workers. Your salary is nobody's
   business — not your neighbours', not a block explorer's. Built on the real
   <b>@anomaorg/anoma-app-sdk</b>: keyring, PayAddress and encrypted memos run 100% in your browser.</p>
+  <div class="mobile-stats" aria-label="QuietPay at a glance">
+    <div><b>135</b><span>byte PayAddress</span></div>
+    <div><b>100%</b><span>runs in-browser</span></div>
+    <div><b>0</b><span>signup or server</span></div>
+  </div>
   <div class="chips">
     <span class="chip">🔑 <b>Passkey</b> vault, no seed phrase</span>
     <span class="chip">✉️ <b>ECDH</b> encrypted memos</span>
