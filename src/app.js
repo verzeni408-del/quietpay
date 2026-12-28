@@ -138,3 +138,110 @@ $("#toggle-view").onclick = (e) => {
   const shielded = document.body.classList.toggle("shielded");
   e.target.textContent = shielded ? "👁 Show what the public sees" : "🛡 Show shielded view";
 };
+
+/* ---------- Payment link + QR (amount-specific request) ---------- */
+$("#btn-link").onclick = async () => {
+  if (!keyring) return toast("Create your identity first");
+  const amount = $("#link-amount").value.trim(), label = $("#link-label").value.trim();
+  if (!amount) return toast("Amount needed");
+  const u = new URL(location.href.split("?")[0].split("#")[0]);
+  u.searchParams.set("pay", payAddress);
+  u.searchParams.set("amount", amount);
+  if (label) u.searchParams.set("label", label);
+  $("#link-out").value = u.toString();
+  const qr = $("#link-qr");
+  qr.src = await QRCode.toDataURL(u.toString(), { width: 220, margin: 1 });
+  qr.hidden = false;
+  toast("Payment link created — share it anywhere");
+};
+$("#btn-copy-link").onclick = () => {
+  if (!$("#link-out").value) return toast("Create a link first");
+  navigator.clipboard.writeText($("#link-out").value); toast("Payment link copied");
+};
+
+/* Opening a payment link: verify checksum before showing the request */
+(() => {
+  const q = new URLSearchParams(location.search);
+  const pay = q.get("pay");
+  if (!pay) return;
+  const box = $("#pay-request"); box.hidden = false;
+  if (!isValidPayAddress(pay)) {
+    $("#pay-request-text").textContent = "⚠ This payment link carries an INVALID PayAddress (checksum failed). Do not pay it.";
+    return;
+  }
+  const amount = q.get("amount") || "", label = q.get("label") || "";
+  $("#pay-request-text").textContent =
+    `Please pay ${amount || "the agreed amount"}${label ? ` for “${label}”` : ""} to this shielded PayAddress. ` +
+    "Checksum verified ✓ — the payment itself stays private.";
+  $("#pay-request-addr").innerHTML = `<code>${pay}</code>`;
+  $("#memo-to").value = pay;
+  $("#verify-in").value = pay;
+})();
+
+/* ---------- Selective-disclosure receipt ----------
+   Each field is committed as sha256(salt || field=value) with a random salt.
+   The receipt carries all commitments, but only the fields the owner chose
+   to reveal (with their salts). The whole receipt is signed with the
+   encryption key whose public half is inside the PayAddress, so anyone can
+   verify authenticity + disclosed fields; hidden fields stay hidden. */
+const randHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const commit = (salt, field, value) => hex(sha256(enc.encode(`${salt}|${field}=${value}`)));
+const receiptFields = () => ({
+  worker: $("#r-worker").value.trim(),
+  amount: $("#r-amount").value.trim(),
+  date: $("#r-date").value,
+  memo: $("#r-memo").value.trim(),
+});
+let lastReceipt = null;
+$("#btn-receipt").onclick = async () => {
+  if (!keyring) return toast("Create your identity first");
+  const f = receiptFields();
+  if (!f.amount || !f.date) return toast("Amount + date needed");
+  const reveal = {
+    amount: $("#r-show-amount").checked, date: $("#r-show-date").checked,
+    worker: $("#r-show-worker").checked, memo: $("#r-show-memo").checked,
+  };
+  const commitments = {}, disclosed = {};
+  for (const [k, v] of Object.entries(f)) {
+    const salt = randHex(16);
+    commitments[k] = commit(salt, k, v);
+    if (reveal[k]) disclosed[k] = { value: v, salt };
+  }
+  const body = { type: "quietpay-receipt-v1", payAddress, commitments, disclosed, issued: new Date().toISOString() };
+  const digest = sha256(enc.encode(JSON.stringify(body)));
+  body.signature = hex(await secp.signAsync(digest, keyring.encryptionKeyPair.privateKey));
+  lastReceipt = body;
+  $("#receipt-out").value = JSON.stringify(body, null, 2);
+  $("#receipt-in").value = JSON.stringify(body);
+  const shown = Object.keys(disclosed).join(", ") || "nothing";
+  toast(`Receipt signed — reveals only: ${shown}`);
+};
+$("#btn-receipt-download").onclick = () => {
+  if (!lastReceipt) return toast("Create a receipt first");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(lastReceipt, null, 2)], { type: "application/json" }));
+  a.download = "quietpay-receipt.json"; a.click();
+};
+const unhex = (s) => Uint8Array.from(s.match(/../g).map((h) => parseInt(h, 16)));
+$("#btn-receipt-verify").onclick = async () => {
+  const out = $("#receipt-verify-out");
+  try {
+    const r = JSON.parse($("#receipt-in").value.trim());
+    if (r.type !== "quietpay-receipt-v1" || !isValidPayAddress(r.payAddress)) throw new Error("bad receipt");
+    const { signature, ...body } = r;
+    const digest = sha256(enc.encode(JSON.stringify(body)));
+    const pub = decodePayAddress(r.payAddress).encryptionPublicKey;
+    const sigOk = await secp.verifyAsync(unhex(signature), digest, pub);
+    if (!sigOk) { out.textContent = "❌ Signature invalid — receipt was tampered with or forged."; return; }
+    const parts = [];
+    for (const [k, d] of Object.entries(r.disclosed || {})) {
+      if (commit(d.salt, k, d.value) !== r.commitments[k]) {
+        out.textContent = `❌ Disclosed ${k} does not match its commitment.`; return;
+      }
+      parts.push(`${k}: ${d.value}`);
+    }
+    const hidden = Object.keys(r.commitments).filter((k) => !(r.disclosed || {})[k]);
+    out.textContent = `✅ Valid receipt. Revealed — ${parts.join(" · ") || "nothing"}. ` +
+      `Still hidden: ${hidden.join(", ") || "nothing"}.`;
+  } catch { out.textContent = "❌ Not a valid QuietPay receipt."; }
+};

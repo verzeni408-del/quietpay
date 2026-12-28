@@ -38,6 +38,11 @@ footer{color:var(--mut);text-align:center;padding:0 20px 44px;font-size:.88rem;l
   <b>@anomaorg/anoma-app-sdk</b>: keyring, PayAddress and encrypted memos run 100% in your browser.</p>
 </header>
 <main>
+  <section class="card" id="pay-request" hidden>
+    <h2>💸 Payment request</h2>
+    <p class="hint" id="pay-request-text"></p>
+    <p id="pay-request-addr"></p>
+  </section>
   <section class="card">
     <h2>1 · Your private identity</h2>
     <p class="hint">One click creates a full AnomaPay keyring (authority, discovery, encryption,
@@ -111,6 +116,43 @@ footer{color:var(--mut);text-align:center;padding:0 20px 44px;font-size:.88rem;l
     <div id="workers"></div>
     <p>Total payroll: <b id="payroll-total">$0</b></p>
     <button class="ghost" id="btn-export">Export encrypted payroll file</button>
+  </section>
+  <section class="card">
+    <h2>6 · Payment link + QR</h2>
+    <p class="hint">Ask to be paid a specific amount: generate a link (and QR) carrying your
+    PayAddress, the amount and a label. Whoever opens it sees a checksum-verified payment
+    request — no account, no public salary history attached.</p>
+    <div class="row"><input id="link-amount" placeholder="Amount (e.g. 420 USDT)">
+    <input id="link-label" placeholder="Label (e.g. March salary)"></div>
+    <button id="btn-link">Create payment link</button>
+    <div class="row" style="margin-top:14px"><img id="link-qr" width="150" height="150" alt="Payment link QR" hidden>
+      <div><input id="link-out" readonly placeholder="Your payment link appears here">
+      <button class="ghost" id="btn-copy-link">Copy link</button></div></div>
+  </section>
+
+  <section class="card">
+    <h2>7 · Selective-disclosure receipt</h2>
+    <p class="hint">Private does not mean unprovable. Create a signed receipt for one payment and
+    choose exactly what it reveals — show your accountant the amount and date for taxes, while
+    the memo and counterparty stay hidden behind salted hash commitments. Anyone can verify the
+    disclosed fields and your signature; undisclosed fields cannot be read or brute-forced.</p>
+    <div class="row"><input id="r-worker" placeholder="Worker / counterparty">
+    <input id="r-amount" placeholder="Amount (e.g. 420 USDT)"></div>
+    <div class="row"><input id="r-date" type="date">
+    <input id="r-memo" placeholder="Memo (e.g. March salary)"></div>
+    <p class="hint" style="margin:10px 0 4px">Reveal in this receipt:</p>
+    <div class="row">
+      <label><input type="checkbox" id="r-show-amount" checked style="width:auto"> Amount</label>
+      <label><input type="checkbox" id="r-show-date" checked style="width:auto"> Date</label>
+      <label><input type="checkbox" id="r-show-worker" style="width:auto"> Counterparty</label>
+      <label><input type="checkbox" id="r-show-memo" style="width:auto"> Memo</label>
+    </div><br>
+    <button id="btn-receipt">Create signed receipt</button>
+    <button class="ghost" id="btn-receipt-download">Download receipt (.json)</button>
+    <textarea id="receipt-out" rows="5" readonly placeholder="Receipt JSON appears here — share only this"></textarea>
+    <textarea id="receipt-in" rows="4" placeholder="Paste a receipt JSON to verify it"></textarea>
+    <button class="ghost" id="btn-receipt-verify">Verify receipt</button>
+    <p id="receipt-verify-out" style="font-weight:700"></p>
   </section>
 </main>
 <footer>

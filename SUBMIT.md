@@ -5,7 +5,9 @@
 - Judul: QuietPay — Private Payroll on BNB Chain
 - Deskripsi singkat: Private payroll for freelancers & gig workers. One-click
   AnomaPay keyring + PayAddress, ECDH-encrypted payment memos, checksum
-  validation, encrypted payroll batches — all local in the browser with the
+  validation, encrypted payroll batches, amount-specific payment links/QR,
+  and selective-disclosure signed receipts (reveal amount+date for taxes,
+  keep memo/counterparty hidden) — all local in the browser with the
   official @anomaorg/anoma-app-sdk. Shielded settlement wiring is isolated,
   ready for Heliax backend credentials; no fake transfers.
 
@@ -14,7 +16,8 @@ Your salary is nobody's business. 💸
 QuietPay = private payroll on @BNBCHAIN with @anoma Pay:
 🔑 one-click PayAddress identity
 ✉️ ECDH-encrypted payment memos
-🧾 encrypted payroll batches
+🧾 encrypted payroll batches + payment links/QR
+🔏 selective-disclosure receipts — prove it to your accountant, hide the rest
 Built for the BNB Chain Privacy Hackathon (AnomaPay track).
 Try it: https://verzeni408-del.github.io/quietpay/
 
@@ -27,6 +30,10 @@ Try it: https://verzeni408-del.github.io/quietpay/
    AnomaPay keyring, encoded into one PayAddress. Keys never leave the device."
 4. (0:50) Encrypt memo 420 USDT → ciphertext → decrypt. "Memos are ECDH +
    AES-GCM encrypted. Only the receiver's key can read them."
-5. (1:10) Add 3 demo workers → total → export encrypted payroll.
+5. (1:05) Add 3 demo workers → total → export encrypted payroll.
    "Employers run payroll where salaries stay private — even in the file."
-6. (1:25) "QuietPay. Privacy made easy is privacy people actually use."
+6. (1:15) Create payment link 420 USDT → QR. "Ask to be paid with a link —
+   checksum-verified before anyone pays."
+7. (1:25) Receipt: reveal amount+date only → verify ✓.
+   "Private, but provable: show your accountant what taxes need, hide the rest."
+8. (1:40) "QuietPay. Privacy made easy is privacy people actually use."

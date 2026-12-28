@@ -25,6 +25,17 @@ everything runs locally in the browser, no server, no signup.
 5. **Private payroll batch** — employers add workers by PayAddress
    (checksum-validated on entry) and export the payroll as an AES-GCM
    encrypted file; salaries are not readable in the file.
+6. **Payment link + QR** — amount-specific payment requests: a shareable
+   link/QR carrying your PayAddress, amount and label. Opening it shows a
+   checksum-verified request; an invalid address in a link is flagged
+   before anyone pays.
+7. **Selective-disclosure receipt** — private does not mean unprovable.
+   Each field (counterparty / amount / date / memo) is committed as a
+   salted SHA-256 hash; the receipt reveals only the fields you choose
+   (e.g. amount + date for taxes) and is signed with the encryption key
+   whose public half lives in your PayAddress. Anyone can verify the
+   signature and disclosed fields; hidden fields cannot be read or
+   brute-forced, and tampering breaks verification.
 
 ## Honest scope
 
