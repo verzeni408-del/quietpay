@@ -25,6 +25,7 @@ await page.click('#btn-payslip-revoke'); await page.click('#btn-payslip-verify')
 checks.push(['payslip revoked',(await page.textContent('#payslip-verify-out')).includes('REVOKED')]);
 await page.selectOption('#role','auditor'); await page.click('#btn-seal'); await page.waitForTimeout(300);
 checks.push(['auditor cannot seal',(await page.textContent('#toast')).includes('cannot seal')]);
+await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#toast').classList.remove('show')}); await page.waitForTimeout(400);
 await page.screenshot({path:root+'/screenshots/desktop.png'});
 await page.setViewportSize({width:390,height:844}); await page.goto(`http://127.0.0.1:${port}/`);
 await page.waitForTimeout(600); await page.screenshot({path:root+'/screenshots/mobile.png'});
