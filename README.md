@@ -1,0 +1,52 @@
+# QuietPay — Private payroll on BNB Chain with AnomaPay
+
+**BNB Chain Privacy Hackathon · AnomaPay track "Onchain Privacy Made Easy"**
+
+Your salary is nobody's business. QuietPay gives freelancers and gig workers a
+private payment identity on BNB Chain, built on the official
+[`@anomaorg/anoma-app-sdk`](https://www.npmjs.com/package/@anomaorg/anoma-app-sdk) —
+everything runs locally in the browser, no server, no signup.
+
+## What works today (real SDK, live in the demo)
+
+1. **Private identity** — one click creates a full AnomaPay keyring
+   (authority / discovery / encryption / nullifier keys) via `createUserKeyring()`
+   and encodes it into a single 135-byte **PayAddress** with CRC32 checksum
+   (`getPayAddressFromKeyring`), shown with a QR code and a plain-language
+   breakdown of what each key does. The vault is saved AES-GCM-encrypted with
+   your passphrase (`encryptJson`).
+2. **What the world sees** — interactive public-vs-shielded view of the same
+   salary payment.
+3. **Encrypted payment memo** — real ECDH between the sender's and receiver's
+   encryption keys, then AES-GCM via the SDK's `encryptJson`. Only the
+   receiver can read the amount + memo; anyone else gets ciphertext.
+4. **Verify before you pay** — `isValidPayAddress` checksum validation so one
+   wrong character can't send salary to nobody.
+5. **Private payroll batch** — employers add workers by PayAddress
+   (checksum-validated on entry) and export the payroll as an AES-GCM
+   encrypted file; salaries are not readable in the file.
+
+## Honest scope
+
+Identity, PayAddress, memo encryption and payroll files are real and run
+locally with the official SDK. Shielded on-chain settlement
+(mint → transfer → burn of ERC-20 on BNB Chain, chainId 56) additionally
+requires Anoma backend/indexer credentials from Heliax. That integration
+point is isolated and ready to wire the moment credentials are issued —
+nothing in the demo fakes an on-chain transfer.
+
+## Run it
+
+```bash
+npm install
+npm run build   # esbuild -> bundle.js
+# open index.html, or serve the folder statically
+```
+
+## Why payroll?
+
+In Indonesia millions of freelancers, drivers and online sellers get paid in
+stablecoins — and every payment is permanently public. Employers, neighbours
+and strangers can reconstruct a worker's entire income. QuietPay makes the
+default private: share a PayAddress, get paid shielded, read your memo with
+your key. Privacy made easy is privacy people actually use.
