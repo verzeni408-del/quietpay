@@ -59,7 +59,7 @@ everything runs locally in the browser, no server, no signup. Installable PWA �
     bank your income, hide everything else).
 12. **60-second judge demo** — one click runs identity → payroll → encrypted
     memo → selective receipt → aggregate → seal → double-pay block, with real
-    keys. Mobile-first UI throughout.
+    keys. Responsive UI: balanced two-column PC dashboard with sticky navigation, plus a single-column mobile layout.
 
 Docs: [JUDGE.md](JUDGE.md) · [ARCHITECTURE.md](ARCHITECTURE.md) ·
 [SECURITY.md](SECURITY.md) · [RESEARCH.md](RESEARCH.md) ·
